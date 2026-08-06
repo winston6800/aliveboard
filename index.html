@@ -13,19 +13,78 @@
     <div class="header-inner">
       <div class="header-text">
         <h1 class="site-title">My Portfolio</h1>
-        <p class="site-subtitle">A collection of my work &amp; projects</p>
+        <p class="site-subtitle">A hike through my work &mdash; from the trailhead to the summit</p>
       </div>
-      <button class="btn-add" id="openModalBtn">+ Add Entry</button>
+      <div class="header-actions">
+        <button class="btn-replay" id="replayBtn">&#x21bb; Replay Journey</button>
+        <button class="btn-add" id="openModalBtn">+ Add Stop</button>
+      </div>
     </div>
   </header>
 
-  <!-- Portfolio Grid -->
+  <!-- Journey -->
   <main class="container">
-    <div class="portfolio-grid" id="portfolioGrid">
-      <!-- entries rendered here by JS -->
+    <div class="journey" id="journey">
+      <svg class="journey-svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"  stop-color="#1c1a3a" />
+            <stop offset="45%" stop-color="#6a3f6b" />
+            <stop offset="75%" stop-color="#c9573f" />
+            <stop offset="100%" stop-color="#ffb15c" />
+          </linearGradient>
+          <radialGradient id="sunGradient" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"  stop-color="#fff2c8" />
+            <stop offset="60%" stop-color="#ffc178" />
+            <stop offset="100%" stop-color="#ff8a5c" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <rect class="sky" x="0" y="0" width="1200" height="560" />
+
+        <circle class="sun" cx="190" cy="130" r="90" />
+
+        <g class="clouds">
+          <ellipse class="cloud" cx="260" cy="110" rx="60" ry="16" />
+          <ellipse class="cloud" cx="310" cy="100" rx="40" ry="12" />
+          <ellipse class="cloud cloud-2" cx="820" cy="90" rx="70" ry="18" />
+          <ellipse class="cloud cloud-2" cx="880" cy="80" rx="44" ry="13" />
+        </g>
+
+        <polygon class="mountain-back" points="0,560 0,340 120,260 260,300 400,220 560,280 700,200 860,260 1000,180 1150,240 1200,220 1200,560" />
+        <polygon class="mountain-front" points="480,560 480,430 600,360 700,300 800,230 900,160 1000,90 1040,40 1080,90 1140,200 1200,320 1200,560" />
+
+        <path id="trailPath" class="trail-path" d="M 40 460
+          C 140 480, 180 430, 260 445
+          C 340 460, 360 410, 430 420
+          C 500 430, 520 380, 580 370
+          C 650 358, 660 320, 720 300
+          C 790 278, 800 230, 860 205
+          C 920 180, 910 140, 970 118
+          C 1010 103, 1000 80, 1040 65" />
+      </svg>
+
+      <div class="journey-overlay" id="journeyOverlay">
+        <!-- hiker, markers, and summit bowl are rendered here by JS -->
+      </div>
+
+      <div class="marker-detail" id="markerDetail">
+        <button class="marker-detail-close" id="markerDetailClose" aria-label="Close">&times;</button>
+        <div class="marker-detail-meta">
+          <span class="marker-detail-category" id="detailCategory"></span>
+          <span class="marker-detail-date" id="detailDate"></span>
+        </div>
+        <h3 id="detailTitle"></h3>
+        <p id="detailDescription"></p>
+        <div class="marker-detail-footer">
+          <a class="marker-detail-link" id="detailLink" href="#" target="_blank" rel="noopener">View project &rarr;</a>
+          <button class="marker-detail-delete" id="detailDelete" title="Delete entry">&#x1F5D1;</button>
+        </div>
+      </div>
     </div>
+
     <p class="empty-state" id="emptyState" style="display:none;">
-      No entries yet. Click <strong>+ Add Entry</strong> to get started.
+      No entries yet. Click <strong>+ Add Stop</strong> to start the trail.
     </p>
   </main>
 

@@ -2,23 +2,34 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg: #0f0f11;
-  --surface: #1a1a1f;
-  --surface-hover: #222228;
-  --border: #2e2e38;
-  --accent: #7c6aff;
-  --accent-light: #a597ff;
-  --text: #e8e8f0;
-  --text-muted: #888899;
-  --danger: #ff5f5f;
-  --radius: 12px;
-  --shadow: 0 4px 24px rgba(0,0,0,.45);
+  --sky-top: #1c1a3a;
+  --sky-mid: #6a3f6b;
+  --sky-low: #ff8a5c;
+  --sky-glow: #ffc178;
+  --cream: #fbead2;
+  --cream-dim: #e7d2a8;
+  --rock: #8a7053;
+  --rock-dark: #5c4a37;
+  --rock-darker: #3f3226;
+  --moss: #7c9d6f;
+  --moss-dark: #4f6b47;
+  --ember: #e8862a;
+  --ember-light: #ffb15c;
+  --ink: #2a2015;
+  --surface: rgba(30, 22, 24, 0.88);
+  --surface-hover: rgba(46, 33, 34, 0.94);
+  --border: rgba(251, 234, 210, 0.16);
+  --text: #fbead2;
+  --text-muted: #cbb392;
+  --danger: #ff6f5f;
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(0,0,0,.5);
 }
 
 body {
-  background: var(--bg);
+  background: linear-gradient(180deg, #14112a 0%, #2c1f3d 45%, #4a2a3a 100%);
   color: var(--text);
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
   font-size: 15px;
   line-height: 1.6;
   min-height: 100vh;
@@ -26,7 +37,7 @@ body {
 
 /* ── Header ───────────────────────────────────────── */
 .site-header {
-  background: var(--surface);
+  background: linear-gradient(180deg, rgba(20,16,32,.92), rgba(20,16,32,.75));
   border-bottom: 1px solid var(--border);
   padding: 24px 32px;
   position: sticky;
@@ -36,7 +47,7 @@ body {
 }
 
 .header-inner {
-  max-width: 1100px;
+  max-width: 1180px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -46,10 +57,10 @@ body {
 }
 
 .site-title {
-  font-size: 1.6rem;
+  font-size: 1.7rem;
   font-weight: 700;
-  letter-spacing: -0.5px;
-  background: linear-gradient(135deg, var(--accent-light), var(--accent));
+  letter-spacing: -0.3px;
+  background: linear-gradient(135deg, var(--sky-glow), var(--ember));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -61,34 +72,40 @@ body {
   margin-top: 2px;
 }
 
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
 /* ── Buttons ──────────────────────────────────────── */
-.btn-add {
-  background: var(--accent);
-  color: #fff;
+.btn-add, .btn-primary {
+  background: linear-gradient(135deg, var(--ember-light), var(--ember));
+  color: #2a1608;
   border: none;
   padding: 10px 22px;
   border-radius: var(--radius);
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s, transform 0.1s;
+  transition: filter 0.2s, transform 0.1s;
   white-space: nowrap;
 }
-.btn-add:hover { background: var(--accent-light); }
-.btn-add:active { transform: scale(0.97); }
+.btn-add:hover, .btn-primary:hover { filter: brightness(1.1); }
+.btn-add:active, .btn-primary:active { transform: scale(0.97); }
 
-.btn-primary {
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  padding: 10px 24px;
+.btn-replay {
+  background: transparent;
+  color: var(--cream);
+  border: 1px solid var(--border);
+  padding: 10px 18px;
   border-radius: var(--radius);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+  white-space: nowrap;
 }
-.btn-primary:hover { background: var(--accent-light); }
+.btn-replay:hover { border-color: var(--ember-light); background: rgba(255,255,255,.06); }
 
 .btn-secondary {
   background: transparent;
@@ -104,146 +121,289 @@ body {
 
 /* ── Main container ───────────────────────────────── */
 .container {
-  max-width: 1100px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 40px 32px 80px;
+  padding: 32px 32px 80px;
 }
 
 .empty-state {
   text-align: center;
   color: var(--text-muted);
-  margin-top: 80px;
+  margin-top: 40px;
   font-size: 1rem;
 }
 
-/* ── Portfolio grid ───────────────────────────────── */
-.portfolio-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 24px;
-}
-
-/* ── Card ─────────────────────────────────────────── */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
-  animation: fadeSlideIn 0.3s ease both;
-}
-.card:hover {
-  border-color: var(--accent);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow);
-}
-
-@keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.card-image {
+/* ── Journey scene ─────────────────────────────────── */
+.journey {
+  position: relative;
   width: 100%;
-  height: 180px;
-  object-fit: cover;
-  background: var(--surface-hover);
+  aspect-ratio: 1200 / 560;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  background: #1c1a3a;
+}
+
+.journey-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
 }
 
-.card-image-placeholder {
-  width: 100%;
-  height: 180px;
-  background: linear-gradient(135deg, #1e1e2a, #28283a);
+.sky { fill: url(#skyGradient); }
+
+.sun {
+  fill: url(#sunGradient);
+  animation: sunPulse 6s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes sunPulse {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 1; }
+}
+
+.cloud {
+  fill: rgba(255,255,255,0.18);
+  animation: driftCloud 40s linear infinite;
+}
+.cloud.cloud-2 { animation-duration: 55s; animation-delay: -10s; fill: rgba(255,255,255,0.12); }
+@keyframes driftCloud {
+  from { transform: translateX(-60px); }
+  to   { transform: translateX(1260px); }
+}
+
+.mountain-back { fill: #4a3a5c; }
+.mountain-front { fill: #362a45; }
+
+.trail-path {
+  fill: none;
+  stroke: var(--cream-dim);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 14;
+  opacity: 0.55;
+}
+
+/* ── Journey overlay (HTML markers over the SVG) ──── */
+.journey-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.marker {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.5rem;
-  color: var(--border);
-  user-select: none;
+  text-align: center;
+  transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), opacity 0.25s, box-shadow 0.2s;
+  opacity: 0;
+  transform: translate(-50%, -100%) scale(0.4);
+}
+.marker.visited {
+  opacity: 1;
+  transform: translate(-50%, -100%) scale(1);
+}
+.marker:hover { filter: brightness(1.12); }
+.marker:focus-visible { outline: 2px solid var(--ember-light); outline-offset: 2px; }
+
+.marker-label {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--cream);
+  text-shadow: 0 1px 3px rgba(0,0,0,.8);
+  white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+  pointer-events: none;
 }
 
-.card-body {
-  padding: 20px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+/* Hike markers: little cairns along the flat trail */
+.marker--hike {
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 45% 45%;
+  background: linear-gradient(160deg, var(--moss), var(--moss-dark));
+  box-shadow: 0 3px 6px rgba(0,0,0,.4), inset 0 -3px 6px rgba(0,0,0,.25);
+  font-size: 1rem;
 }
 
-.card-meta {
+/* Climb markers: chunky irregular rocks on the ascent */
+.marker--climb {
+  width: 58px;
+  height: 46px;
+  background: linear-gradient(150deg, var(--rock), var(--rock-dark));
+  clip-path: polygon(18% 0%, 82% 4%, 100% 55%, 78% 100%, 20% 96%, 0% 48%);
+  box-shadow: 0 4px 8px rgba(0,0,0,.45);
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 4px 6px;
+  color: var(--cream);
+  text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  line-height: 1.1;
+}
+.marker--climb:nth-of-type(3n) { transform: translate(-50%, -100%) scale(1) rotate(-4deg); }
+.marker--climb:nth-of-type(3n+1) { transform: translate(-50%, -100%) scale(1) rotate(3deg); }
+
+/* Bowl markers: morsels served at the summit */
+.marker--bowl {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--ember-light), var(--ember-dark, #b5540f));
+  box-shadow: 0 2px 5px rgba(0,0,0,.5);
+  font-size: 0.9rem;
+}
+
+/* ── Bowl at the summit ─────────────────────────────── */
+.summit-bowl {
+  position: absolute;
+  transform: translate(-50%, -60%);
+  font-size: 2.1rem;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.5));
+  z-index: 5;
+}
+.summit-bowl .steam {
+  position: absolute;
+  top: -18px;
+  font-size: 0.9rem;
+  opacity: 0;
+  left: 50%;
+}
+.summit-bowl .steam.s1 { left: 30%; }
+.summit-bowl .steam.s2 { left: 65%; }
+.summit-bowl.serving .steam {
+  animation: steamRise 2.4s ease-out infinite;
+}
+.summit-bowl.serving .steam.s2 { animation-delay: 0.6s; }
+@keyframes steamRise {
+  0%   { opacity: 0; transform: translateY(0) scale(0.8); }
+  30%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-22px) scale(1.2); }
+}
+
+/* ── Hiker ──────────────────────────────────────────── */
+.hiker {
+  position: absolute;
+  transform: translate(-50%, -85%);
+  font-size: 1.9rem;
+  z-index: 6;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.5));
+  transition: opacity 0.6s ease;
+}
+.hiker .hiker-emoji {
+  display: inline-block;
+  animation: hikerBob 0.55s ease-in-out infinite;
+}
+.hiker.phase-eat .hiker-emoji {
+  animation: hikerChomp 0.4s ease-in-out infinite;
+}
+@keyframes hikerBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-4px) rotate(-3deg); }
+}
+@keyframes hikerChomp {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50%      { transform: scale(1.15) rotate(6deg); }
+}
+
+/* ── Detail popover ─────────────────────────────────── */
+.marker-detail {
+  position: absolute;
+  z-index: 20;
+  width: min(260px, calc(100% - 24px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity 0.18s, transform 0.18s;
+}
+.marker-detail.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.marker-detail-meta {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  margin-bottom: 6px;
 }
-
-.card-category {
-  background: rgba(124, 106, 255, 0.15);
-  color: var(--accent-light);
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 3px 10px;
+.marker-detail-category {
+  background: rgba(232,134,42,0.2);
+  color: var(--ember-light);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 9px;
   border-radius: 100px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
 }
-
-.card-date {
-  color: var(--text-muted);
-  font-size: 0.8rem;
-}
-
-.card-title {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.3;
-}
-
-.card-description {
-  color: var(--text-muted);
-  font-size: 0.88rem;
-  flex: 1;
-}
-
-.card-footer {
+.marker-detail-date { color: var(--text-muted); font-size: 0.75rem; }
+.marker-detail h3 { font-size: 1rem; margin-bottom: 6px; color: var(--text); }
+.marker-detail p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px; }
+.marker-detail-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 4px;
 }
-
-.card-link {
-  color: var(--accent-light);
+.marker-detail-link {
+  color: var(--ember-light);
   text-decoration: none;
-  font-size: 0.85rem;
-  font-weight: 500;
-  transition: color 0.2s;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
-.card-link:hover { color: #fff; }
-
-.card-delete {
+.marker-detail-link:hover { color: var(--cream); }
+.marker-detail-delete {
   background: none;
   border: none;
-  color: var(--border);
+  color: var(--text-muted);
   cursor: pointer;
-  font-size: 1rem;
+  font-size: 0.95rem;
   padding: 4px 6px;
   border-radius: 6px;
-  line-height: 1;
   transition: color 0.2s, background 0.2s;
 }
-.card-delete:hover { color: var(--danger); background: rgba(255,95,95,.1); }
+.marker-detail-delete:hover { color: var(--danger); background: rgba(255,111,95,.12); }
+.marker-detail-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px;
+}
 
 /* ── Modal ────────────────────────────────────────── */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.7);
+  background: rgba(10,6,14,0.75);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -259,7 +419,7 @@ body {
 }
 
 .modal {
-  background: var(--surface);
+  background: #241b26;
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) * 1.5);
   width: 100%;
@@ -278,7 +438,7 @@ body {
   justify-content: space-between;
   padding: 24px 28px 0;
 }
-.modal-header h2 { font-size: 1.2rem; font-weight: 700; }
+.modal-header h2 { font-size: 1.2rem; font-weight: 700; color: var(--cream); }
 
 .modal-close {
   background: none;
@@ -320,12 +480,12 @@ body {
   letter-spacing: 0.3px;
 }
 
-.required { color: var(--accent-light); }
+.required { color: var(--ember-light); }
 .hint { font-weight: 400; color: var(--text-muted); opacity: 0.7; }
 
 .form-group input,
 .form-group textarea {
-  background: var(--bg);
+  background: #171018;
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--text);
@@ -338,7 +498,7 @@ body {
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--ember);
 }
 .form-group input::placeholder,
 .form-group textarea::placeholder {
@@ -361,8 +521,11 @@ body {
 /* ── Responsive ───────────────────────────────────── */
 @media (max-width: 600px) {
   .site-header { padding: 16px 20px; }
-  .container { padding: 24px 16px 60px; }
+  .container { padding: 20px 16px 60px; }
   .form-row { grid-template-columns: 1fr; }
   .entry-form { padding: 20px; }
   .modal-header { padding: 20px 20px 0; }
+  .marker--climb { width: 46px; height: 38px; font-size: 0.55rem; }
+  .marker--hike { width: 28px; height: 28px; }
+  .hiker { font-size: 1.5rem; }
 }
