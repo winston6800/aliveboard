@@ -159,13 +159,13 @@ function buildMarkerMeta(entries) {
   const { hike, climb, bowl } = segmentCounts(ordered.length);
   const meta = [];
   ordered.slice(0, hike).forEach((e, i) => {
-    meta.push({ entry: e, segment: 'hike', t: spreadInRange(RANGE_HIKE, i, hike) });
+    meta.push({ entry: e, segment: 'hike', t: spreadInRange(RANGE_HIKE, i, hike), count: hike });
   });
   ordered.slice(hike, hike + climb).forEach((e, i) => {
-    meta.push({ entry: e, segment: 'climb', t: spreadInRange(RANGE_CLIMB, i, climb) });
+    meta.push({ entry: e, segment: 'climb', t: spreadInRange(RANGE_CLIMB, i, climb), count: climb });
   });
   ordered.slice(hike + climb).forEach((e, i) => {
-    meta.push({ entry: e, segment: 'bowl', t: spreadInRange(RANGE_BOWL, i, bowl) });
+    meta.push({ entry: e, segment: 'bowl', t: spreadInRange(RANGE_BOWL, i, bowl), count: bowl });
   });
   return meta;
 }
@@ -213,6 +213,7 @@ function renderJourney() {
     btn.className = `marker marker--${m.segment}`;
     btn.dataset.id = m.entry.id;
     btn.dataset.t = m.t;
+    btn.dataset.segCount = m.count;
     btn.setAttribute('aria-label', m.entry.title);
     const shortTitle = m.entry.title.length > 16 ? m.entry.title.slice(0, 15) + '…' : m.entry.title;
     btn.innerHTML = `<span class="marker-label">${escape(shortTitle)}</span>${iconForSegment(m.segment)}`;
@@ -246,10 +247,30 @@ function positionAll() {
 
   overlayEl.querySelectorAll('.marker').forEach(btn => {
     const t = parseFloat(btn.dataset.t);
+    const segCount = parseInt(btn.dataset.segCount, 10) || 1;
     let p = svgToOverlay(pointAtT(t));
+
     if (btn.classList.contains('marker--bowl')) {
-      p = { x: p.x + seededOffset(+btn.dataset.id, 26), y: p.y + seededOffset(+btn.dataset.id + 1, 16) - 10 };
+      // scatter radius grows with how many morsels need to fit around the bowl
+      const spread = Math.min(70, 20 + segCount * 5);
+      p = {
+        x: p.x + seededOffset(+btn.dataset.id, spread),
+        y: p.y + seededOffset(+btn.dataset.id + 1, spread * 0.6) - 10,
+      };
+    } else if (btn.classList.contains('marker--climb')) {
+      // nudge rocks off the centerline (perpendicular to the trail) so dense
+      // climbs don't stack directly on top of one another
+      const normalDeg = tangentAngle(t) + 90;
+      const normalRad = normalDeg * Math.PI / 180;
+      const jitter = seededOffset(+btn.dataset.id, 1) * Math.min(30, 10 + segCount * 1.6);
+      p = { x: p.x + Math.cos(normalRad) * jitter, y: p.y + Math.sin(normalRad) * jitter };
     }
+
+    // shrink markers a bit in crowded segments so they stay legible
+    const idealPerSegment = 6;
+    const scale = segCount > idealPerSegment ? Math.max(0.55, idealPerSegment / segCount) : 1;
+    btn.style.setProperty('--m-scale', scale);
+
     btn.style.left = `${p.x}px`;
     btn.style.top = `${p.y}px`;
   });

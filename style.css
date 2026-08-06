@@ -271,11 +271,11 @@ body {
   text-align: center;
   transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), opacity 0.25s, box-shadow 0.2s;
   opacity: 0;
-  transform: translate(-50%, -100%) scale(0.4);
+  transform: translate(-50%, -100%) scale(calc(0.4 * var(--m-scale, 1)));
 }
 .marker.visited {
   opacity: 1;
-  transform: translate(-50%, -100%) scale(1);
+  transform: translate(-50%, -100%) scale(var(--m-scale, 1));
 }
 .marker:hover { filter: brightness(1.12); }
 .marker:focus-visible { outline: 2px solid var(--ember-light); outline-offset: 2px; }
@@ -321,8 +321,8 @@ body {
   text-shadow: 0 1px 2px rgba(0,0,0,.6);
   line-height: 1.1;
 }
-.marker--climb:nth-of-type(3n) { transform: translate(-50%, -100%) scale(1) rotate(-4deg); }
-.marker--climb:nth-of-type(3n+1) { transform: translate(-50%, -100%) scale(1) rotate(3deg); }
+.marker--climb.visited:nth-of-type(3n) { transform: translate(-50%, -100%) scale(var(--m-scale, 1)) rotate(-4deg); }
+.marker--climb.visited:nth-of-type(3n+1) { transform: translate(-50%, -100%) scale(var(--m-scale, 1)) rotate(3deg); }
 
 /* Bowl markers: morsels served at the summit */
 .marker--bowl {
