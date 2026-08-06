@@ -33,10 +33,19 @@
             <stop offset="75%" stop-color="#c9573f" />
             <stop offset="100%" stop-color="#ffb15c" />
           </linearGradient>
+          <linearGradient id="nightGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"  stop-color="#05040f" />
+            <stop offset="55%" stop-color="#140f2e" />
+            <stop offset="100%" stop-color="#2d1a3d" />
+          </linearGradient>
           <radialGradient id="sunGradient" cx="50%" cy="50%" r="50%">
             <stop offset="0%"  stop-color="#fff2c8" />
             <stop offset="60%" stop-color="#ffc178" />
             <stop offset="100%" stop-color="#ff8a5c" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"  stop-color="#f4f1e8" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#f4f1e8" stop-opacity="0" />
           </radialGradient>
         </defs>
 
@@ -51,10 +60,54 @@
           <ellipse class="cloud cloud-2" cx="880" cy="80" rx="44" ry="13" />
         </g>
 
-        <polygon class="mountain-back" points="0,560 0,340 120,260 260,300 400,220 560,280 700,200 860,260 1000,180 1150,240 1200,220 1200,560" />
+        <!-- Fades in as the hiker climbs higher -->
+        <g id="nightOverlay" class="night-overlay">
+          <rect x="0" y="0" width="1200" height="560" fill="url(#nightGradient)" />
+          <g class="stars">
+            <circle class="star" cx="120" cy="60"  r="1.6" />
+            <circle class="star" cx="230" cy="150" r="1.2" />
+            <circle class="star" cx="60"  cy="220" r="1.4" />
+            <circle class="star" cx="340" cy="70"  r="1.1" />
+            <circle class="star" cx="470" cy="130" r="1.5" />
+            <circle class="star" cx="610" cy="60"  r="1.2" />
+            <circle class="star" cx="700" cy="150" r="1.6" />
+            <circle class="star" cx="780" cy="40"  r="1.1" />
+            <circle class="star" cx="850" cy="120" r="1.4" />
+            <circle class="star" cx="920" cy="45"  r="1.2" />
+            <circle class="star" cx="1120" cy="90" r="1.5" />
+            <circle class="star" cx="1160" cy="160" r="1.1" />
+          </g>
+          <circle cx="1000" cy="80" r="60" fill="url(#moonGlow)" />
+          <circle class="moon" cx="1000" cy="80" r="24" fill="#f4f1e8" />
+        </g>
+
+        <g class="birds">
+          <path class="bird bird-1" d="M0,4 Q6,-4 12,4 Q18,-4 24,4" />
+          <path class="bird bird-2" d="M0,3 Q5,-3 10,3 Q15,-3 20,3" />
+          <path class="bird bird-3" d="M0,3 Q5,-3 10,3 Q15,-3 20,3" />
+        </g>
+
+        <polygon class="mountain-back" points="-40,560 -40,340 120,260 260,300 400,220 560,280 700,200 860,260 1000,180 1150,240 1240,220 1240,560" />
         <polygon class="mountain-front" points="480,560 480,430 600,360 700,300 800,230 900,160 1000,90 1040,40 1080,90 1140,200 1200,320 1200,560" />
+        <polygon class="snow-cap" points="1000,90 1040,40 1080,90 1057,85 1040,58 1023,85" />
+
+        <g class="snow-flurry">
+          <circle class="flake" cx="1000" cy="100" r="2" />
+          <circle class="flake" cx="1035" cy="130" r="1.6" />
+          <circle class="flake" cx="1075" cy="115" r="2.2" />
+          <circle class="flake" cx="1055" cy="165" r="1.4" />
+          <circle class="flake" cx="1015" cy="150" r="1.8" />
+        </g>
 
         <path id="trailPath" class="trail-path" d="M 40 460
+          C 140 480, 180 430, 260 445
+          C 340 460, 360 410, 430 420
+          C 500 430, 520 380, 580 370
+          C 650 358, 660 320, 720 300
+          C 790 278, 800 230, 860 205
+          C 920 180, 910 140, 970 118
+          C 1010 103, 1000 80, 1040 65" />
+        <path id="trailProgress" class="trail-progress" d="M 40 460
           C 140 480, 180 430, 260 445
           C 340 460, 360 410, 430 420
           C 500 430, 520 380, 580 370

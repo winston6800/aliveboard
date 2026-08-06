@@ -70,16 +70,36 @@ function escapeAttr(str) {
 }
 
 // ── Journey geometry ────────────────────────────────────────────────────────
-const journeyEl   = document.getElementById('journey');
-const overlayEl   = document.getElementById('journeyOverlay');
-const pathEl      = document.getElementById('trailPath');
-const emptyEl     = document.getElementById('emptyState');
+const journeyEl        = document.getElementById('journey');
+const overlayEl        = document.getElementById('journeyOverlay');
+const pathEl           = document.getElementById('trailPath');
+const trailProgressEl  = document.getElementById('trailProgress');
+const nightOverlayEl   = document.getElementById('nightOverlay');
+const mountainBackEl   = document.querySelector('.mountain-back');
+const emptyEl          = document.getElementById('emptyState');
 
 let pathLength = 0;
 let currentEntries = [];
 let markerMeta = []; // { id, t, segment }
 let hikerRAF = null;
 let cycleStart = null;
+let lastDustAt = 0;
+let sparked = false;
+
+const HIKER_SVG = `
+  <svg class="hiker-figure" viewBox="0 0 40 66" aria-hidden="true">
+    <rect class="backpack" x="7" y="19" width="9" height="19" rx="4" />
+    <g class="leg leg-back"><rect class="limb limb-back" x="13" y="40" width="7" height="22" rx="3.5" /></g>
+    <g class="leg leg-front"><rect class="limb limb-front" x="21" y="40" width="7" height="22" rx="3.5" /></g>
+    <rect class="torso" x="12" y="16" width="17" height="26" rx="7" />
+    <g class="arm arm-back"><rect class="limb limb-back" x="12" y="20" width="6" height="18" rx="3" /></g>
+    <g class="arm arm-front">
+      <rect class="limb limb-front" x="24" y="20" width="6" height="18" rx="3" />
+      <rect class="pole" x="26.5" y="34" width="2" height="28" rx="1" />
+    </g>
+    <circle class="head" cx="20" cy="9" r="8" />
+    <rect class="cap" x="12" y="3" width="16" height="5" rx="2.5" />
+  </svg>`;
 
 // Segment t-ranges along the trail (0 = trailhead, 1 = summit bowl)
 const RANGE_HIKE  = [0.04, 0.32];
@@ -171,6 +191,9 @@ function renderJourney() {
   pathLength = pathEl.getTotalLength();
   markerMeta = buildMarkerMeta(entries);
 
+  trailProgressEl.style.strokeDasharray = `${pathLength}`;
+  trailProgressEl.style.strokeDashoffset = `${pathLength}`;
+
   overlayEl.innerHTML = '';
 
   // Summit bowl
@@ -202,9 +225,9 @@ function renderJourney() {
 
   // Hiker
   const hikerEl = document.createElement('div');
-  hikerEl.className = 'hiker';
+  hikerEl.className = 'hiker phase-hike';
   hikerEl.id = 'hiker';
-  hikerEl.innerHTML = `<span class="hiker-emoji" id="hikerEmoji">&#x1F6B6;</span>`;
+  hikerEl.innerHTML = HIKER_SVG;
   overlayEl.appendChild(hikerEl);
 
   positionAll();
@@ -231,7 +254,10 @@ function positionAll() {
     btn.style.top = `${p.y}px`;
   });
 
-  if (hikerRAF !== null) positionHikerFromElapsed(performance.now() - cycleStart);
+  if (hikerRAF !== null) {
+    const now = performance.now();
+    positionHikerFromElapsed((now - cycleStart) % CYCLE_MS, now);
+  }
 }
 
 // ── Hiker animation ─────────────────────────────────────────────────────────
@@ -244,9 +270,34 @@ const CYCLE_MS = HIKE_MS + CLIMB_MS + EAT_MS + FADE_MS + RESET_MS;
 
 function easeInOut(x) { return x < 0.5 ? 2*x*x : 1 - Math.pow(-2*x+2, 2)/2; }
 
-function positionHikerFromElapsed(elapsed) {
+function spawnParticle(cls, x, y, html) {
+  const el = document.createElement(cls === 'sparkle' ? 'span' : 'div');
+  el.className = cls;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  if (html !== undefined) el.innerHTML = html;
+  overlayEl.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+  return el;
+}
+
+function spawnDust(x, y) {
+  spawnParticle('dust', x, y + 4);
+}
+
+function spawnSparkles(x, y) {
+  const icons = ['&#x2728;', '&#x2B50;', '&#x1F4AB;'];
+  for (let i = 0; i < 10; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 26 + Math.random() * 42;
+    const el = spawnParticle('sparkle', x, y - 10, icons[i % icons.length]);
+    el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+    el.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+  }
+}
+
+function positionHikerFromElapsed(elapsed, now) {
   const hikerEl = document.getElementById('hiker');
-  const emojiEl = document.getElementById('hikerEmoji');
   const bowlEl = document.getElementById('summitBowl');
   if (!hikerEl) return;
 
@@ -273,21 +324,27 @@ function positionHikerFromElapsed(elapsed) {
     t = RANGE_HIKE[0];
     const fadeInStart = HIKE_MS + CLIMB_MS + EAT_MS + FADE_MS;
     opacity = Math.min(1, (elapsed - fadeInStart) / (RESET_MS * 0.6));
-    // reset "visited" reveal for the next lap once we've fully faded out
-    if (elapsed - fadeInStart < 40) resetVisited();
+    // reset "visited" reveal and the sparkle guard for the next lap once fully faded out
+    if (elapsed - fadeInStart < 40) { resetVisited(); sparked = false; }
   }
 
   const p = svgToOverlay(pointAtT(t));
   hikerEl.style.left = `${p.x}px`;
   hikerEl.style.top = `${p.y}px`;
   hikerEl.style.opacity = opacity;
-  hikerEl.style.transform = `translate(-50%, -85%) rotate(${rotation}deg)`;
-  hikerEl.classList.toggle('phase-eat', phase === 'eat');
+  hikerEl.style.transform = `translate(-50%, -92%) rotate(${rotation}deg)`;
+  hikerEl.classList.remove('phase-hike', 'phase-climb', 'phase-eat');
+  hikerEl.classList.add(`phase-${phase}`);
 
-  if (emojiEl) {
-    emojiEl.textContent = phase === 'eat' ? '\u{1F35C}' : (phase === 'climb' ? '\u{1F9D7}' : '\u{1F6B6}');
-  }
   if (bowlEl) bowlEl.classList.toggle('serving', phase === 'eat');
+
+  // the trail glows in behind the hiker as it advances, and fades with it on reset
+  trailProgressEl.style.strokeDashoffset = `${pathLength * (1 - t)}`;
+  trailProgressEl.style.opacity = opacity;
+
+  // sky darkens and the mountains drift as altitude increases
+  nightOverlayEl.style.opacity = Math.max(0, Math.min(1, (t - 0.22) / 0.65));
+  if (mountainBackEl) mountainBackEl.style.transform = `translateX(${(t - 0.5) * 26}px)`;
 
   // reveal markers the hiker has passed (only meaningful during hike/climb)
   if (phase === 'hike' || phase === 'climb') {
@@ -295,8 +352,10 @@ function positionHikerFromElapsed(elapsed) {
       const mt = parseFloat(btn.dataset.t);
       if (t >= mt - 0.01) btn.classList.add('visited');
     });
+    if (now - lastDustAt > 200) { spawnDust(p.x, p.y); lastDustAt = now; }
   } else if (phase === 'eat') {
     overlayEl.querySelectorAll('.marker--bowl').forEach(btn => btn.classList.add('visited'));
+    if (!sparked) { spawnSparkles(p.x, p.y); sparked = true; }
   }
 }
 
@@ -307,7 +366,7 @@ function resetVisited() {
 function tick(now) {
   if (cycleStart === null) cycleStart = now;
   let elapsed = (now - cycleStart) % CYCLE_MS;
-  positionHikerFromElapsed(elapsed);
+  positionHikerFromElapsed(elapsed, now);
   hikerRAF = requestAnimationFrame(tick);
 }
 
@@ -408,7 +467,7 @@ function clearValidation() {
 document.getElementById('openModalBtn').addEventListener('click', openModal);
 document.getElementById('closeModalBtn').addEventListener('click', closeModal);
 document.getElementById('cancelBtn').addEventListener('click', closeModal);
-document.getElementById('replayBtn').addEventListener('click', () => { resetVisited(); startHiker(); });
+document.getElementById('replayBtn').addEventListener('click', () => { resetVisited(); sparked = false; startHiker(); });
 
 overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
 

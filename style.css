@@ -175,8 +175,62 @@ body {
   to   { transform: translateX(1260px); }
 }
 
-.mountain-back { fill: #4a3a5c; }
+/* ── Night sky (fades in as the hiker climbs higher) ── */
+.night-overlay {
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+.star {
+  fill: #fff;
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+.star:nth-child(2n) { animation-delay: -1.3s; }
+.star:nth-child(3n) { animation-delay: -0.6s; }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50%      { opacity: 1; }
+}
+.moon { animation: sunPulse 6s ease-in-out infinite; }
+
+.bird {
+  fill: none;
+  stroke: rgba(251,234,210,0.55);
+  stroke-width: 2;
+  stroke-linecap: round;
+  animation: driftBird 22s linear infinite;
+}
+.bird-1 { transform: translate(120px, 130px); animation-duration: 26s; }
+.bird-2 { transform: translate(260px, 105px); animation-duration: 32s; animation-delay: -6s; }
+.bird-3 { transform: translate(60px, 170px); animation-duration: 20s; animation-delay: -12s; }
+@keyframes driftBird {
+  0%   { transform: translate(-40px, 130px); }
+  48%  { transform: translate(600px, 100px); }
+  50%  { transform: translate(600px, 100px) scaleX(-1); }
+  98%  { transform: translate(-40px, 160px) scaleX(-1); }
+  100% { transform: translate(-40px, 160px); }
+}
+
+.mountain-back {
+  fill: #4a3a5c;
+  transition: transform 0.4s ease-out;
+}
 .mountain-front { fill: #362a45; }
+.snow-cap { fill: #f4f1ec; opacity: 0.92; }
+
+.snow-flurry .flake {
+  fill: #fff;
+  opacity: 0.85;
+  animation: flakeFall 4s linear infinite;
+}
+.snow-flurry .flake:nth-child(2) { animation-delay: -1s; }
+.snow-flurry .flake:nth-child(3) { animation-delay: -2.2s; }
+.snow-flurry .flake:nth-child(4) { animation-delay: -0.5s; }
+.snow-flurry .flake:nth-child(5) { animation-delay: -3s; }
+@keyframes flakeFall {
+  0%   { transform: translateY(0); opacity: 0.85; }
+  90%  { opacity: 0.5; }
+  100% { transform: translateY(45px); opacity: 0; }
+}
 
 .trail-path {
   fill: none;
@@ -185,6 +239,15 @@ body {
   stroke-linecap: round;
   stroke-dasharray: 2 14;
   opacity: 0.55;
+}
+
+.trail-progress {
+  fill: none;
+  stroke: var(--ember-light);
+  stroke-width: 4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(255,177,92,.85));
+  opacity: 0.9;
 }
 
 /* ── Journey overlay (HTML markers over the SVG) ──── */
@@ -298,29 +361,100 @@ body {
   100% { opacity: 0; transform: translateY(-22px) scale(1.2); }
 }
 
-/* ── Hiker ──────────────────────────────────────────── */
+/* ── Hiker figure ─────────────────────────────────────── */
 .hiker {
   position: absolute;
-  transform: translate(-50%, -85%);
-  font-size: 1.9rem;
+  transform: translate(-50%, -92%);
   z-index: 6;
   filter: drop-shadow(0 3px 4px rgba(0,0,0,.5));
   transition: opacity 0.6s ease;
 }
-.hiker .hiker-emoji {
-  display: inline-block;
-  animation: hikerBob 0.55s ease-in-out infinite;
+
+.hiker-figure {
+  display: block;
+  width: 34px;
+  height: 56px;
+  overflow: visible;
+  animation: figureBob 0.55s ease-in-out infinite;
 }
-.hiker.phase-eat .hiker-emoji {
-  animation: hikerChomp 0.4s ease-in-out infinite;
+.hiker.phase-climb .hiker-figure { animation-duration: 0.38s; }
+.hiker.phase-eat .hiker-figure { animation: figureChew 0.5s ease-in-out infinite; }
+@keyframes figureBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2.5px); }
 }
-@keyframes hikerBob {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%      { transform: translateY(-4px) rotate(-3deg); }
+@keyframes figureChew {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-1px) scale(1.03); }
 }
-@keyframes hikerChomp {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  50%      { transform: scale(1.15) rotate(6deg); }
+
+.hiker-figure .leg,
+.hiker-figure .arm {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+.hiker-figure .backpack { fill: var(--ember); }
+.hiker-figure .torso,
+.hiker-figure .head { fill: var(--cream); }
+.hiker-figure .cap { fill: var(--ember-light); }
+.hiker-figure .limb-back { fill: var(--cream-dim); }
+.hiker-figure .limb-front { fill: var(--cream); }
+.hiker-figure .pole { fill: var(--rock-dark); }
+
+/* Hike: an easy alternating walk cycle */
+.hiker.phase-hike .leg-back   { animation: legSwingBack 0.55s ease-in-out infinite; }
+.hiker.phase-hike .leg-front  { animation: legSwingFront 0.55s ease-in-out infinite; }
+.hiker.phase-hike .arm-back   { animation: legSwingFront 0.55s ease-in-out infinite; }
+.hiker.phase-hike .arm-front  { animation: legSwingBack 0.55s ease-in-out infinite; }
+
+/* Climb: faster, wider scrambling motion over the rocks */
+.hiker.phase-climb .leg-back  { animation: legScrambleBack 0.38s ease-in-out infinite; }
+.hiker.phase-climb .leg-front { animation: legScrambleFront 0.38s ease-in-out infinite; }
+.hiker.phase-climb .arm-back  { animation: armReachBack 0.38s ease-in-out infinite; }
+.hiker.phase-climb .arm-front { animation: armReachFront 0.38s ease-in-out infinite; }
+
+/* Eat: sit at the summit, spoon to mouth */
+.hiker.phase-eat .leg-back  { animation: none; transform: rotate(58deg); }
+.hiker.phase-eat .leg-front { animation: none; transform: rotate(-58deg); }
+.hiker.phase-eat .arm-back  { animation: none; transform: rotate(14deg); }
+.hiker.phase-eat .arm-front { animation: spoonToMouth 0.55s ease-in-out infinite; }
+
+@keyframes legSwingBack   { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(22deg); } }
+@keyframes legSwingFront  { 0%, 100% { transform: rotate(22deg); }  50% { transform: rotate(-22deg); } }
+@keyframes legScrambleBack  { 0%, 100% { transform: rotate(-32deg); } 50% { transform: rotate(36deg); } }
+@keyframes legScrambleFront { 0%, 100% { transform: rotate(32deg); }  50% { transform: rotate(-36deg); } }
+@keyframes armReachBack   { 0%, 100% { transform: rotate(32deg); }  50% { transform: rotate(-42deg); } }
+@keyframes armReachFront  { 0%, 100% { transform: rotate(-42deg); } 50% { transform: rotate(32deg); } }
+@keyframes spoonToMouth   { 0%, 100% { transform: rotate(-8deg); }  50% { transform: rotate(-72deg); } }
+
+/* ── Ambient particles: footfall dust + summit sparkles ── */
+.dust {
+  position: absolute;
+  width: 9px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: dustPuff 0.6s ease-out forwards;
+  z-index: 4;
+}
+@keyframes dustPuff {
+  0%   { opacity: 0.55; transform: translate(-50%, -50%) scale(0.6); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7) translateY(6px); }
+}
+
+.sparkle {
+  position: absolute;
+  pointer-events: none;
+  font-size: 0.85rem;
+  transform: translate(-50%, -50%);
+  animation: sparkleBurst 900ms ease-out forwards;
+  z-index: 7;
+}
+@keyframes sparkleBurst {
+  0%   { opacity: 1; transform: translate(-50%, -50%) translate(0, 0) scale(0.6); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(1.15); }
 }
 
 /* ── Detail popover ─────────────────────────────────── */
@@ -527,5 +661,5 @@ body {
   .modal-header { padding: 20px 20px 0; }
   .marker--climb { width: 46px; height: 38px; font-size: 0.55rem; }
   .marker--hike { width: 28px; height: 28px; }
-  .hiker { font-size: 1.5rem; }
+  .hiker-figure { width: 26px; height: 42px; }
 }
